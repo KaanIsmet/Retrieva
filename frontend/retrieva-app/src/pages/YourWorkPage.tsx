@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import Sidebar from '../components/Sidebar'
 import { useState } from 'react'
 import UploadFile from '../components/UploadFile'
+import { useEffect } from 'react'
 
 export default function YourWorkPage() {
 
@@ -9,7 +10,7 @@ export default function YourWorkPage() {
   const [resumeAdded, setResumeAdded] = useState(true)
   const [isImporting, setIsImporting] = useState(false)
   const [resumeName, setResumeName] = useState('')
-  
+
   const githubData = [
     {
       githubName: 'maya-ai',
@@ -37,6 +38,11 @@ export default function YourWorkPage() {
       ]
     }
   ]
+
+  useEffect(() => {
+
+  }, [])
+
 
   const DataTable = ({data}: {data: {projectName: string; evidenceFound: string; status: string}[]}) => {
     const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
@@ -136,7 +142,6 @@ export default function YourWorkPage() {
           <p className='text-sm text-gray-500'>A good project should be a mix of complexity and relevance to your interests.</p>
         </div>
         <Link to='/studio' className='text-sm font-semibold bg-black text-white rounded-md px-4 py-2'>Build my bullets & story →</Link>
-
       </div>
     </main>
   )
