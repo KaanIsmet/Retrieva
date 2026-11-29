@@ -5,9 +5,11 @@ import Footer from '../components/Footer';
 export default function SignupPage() {
     const [username, setUsername] = useState('')
     const [password, setPassword] = useState('')
+    const [email, setEmail] = useState('')
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
     const navigate = useNavigate()
+
     const handleSignup = async () => {
         setError('')
         setLoading(true)
@@ -18,7 +20,7 @@ export default function SignupPage() {
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({ username, password }),
+                body: JSON.stringify({ username, password, email }),
             })
             if (response.status === 201) {
                 navigate('/')
@@ -61,6 +63,17 @@ export default function SignupPage() {
             }}
             >
             <div>
+                <label htmlFor="email">Email</label>
+                <input
+                type="email"
+                id="email"
+                name="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="mt-1 w-full rounded-[var(--radius-sm)] border border-[var(--border-strong)] px-3 py-2"
+                />
+            </div>
+            <div>
                 <label htmlFor="username">Username</label>
                 <input
                 type="text"
@@ -95,12 +108,9 @@ export default function SignupPage() {
             </p>
             </form>
         </div>
-
         </div>
-        
       </section>
     </main>
-    <Footer />
-        </>
+    </>
     )
 }
