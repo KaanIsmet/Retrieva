@@ -1,8 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useState } from 'react'
-import Footer from '../components/Footer'
 import { useNavigate } from 'react-router-dom';
-import logo from '../assets/Retrieva.svg'
 
 export default function LoginPage() {
     const [ username, setUsername ] = useState('');
@@ -17,7 +15,7 @@ export default function LoginPage() {
 
     try {
         // TODO: Add login endpoint
-        const response = await fetch('http://localhost:3000/api/login', {
+        const response = await fetch('http://127.0.0.1:8000/user/login', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -25,7 +23,7 @@ export default function LoginPage() {
             body: JSON.stringify({ username, password }),
         })
         if (response.status === 200) {
-            navigate('/')
+            navigate('/your-work')
         } else {
             setError('Invalid username or password')
         }
@@ -55,7 +53,7 @@ export default function LoginPage() {
             <p className="mt-4 text-white/90!">First-gen self-identification is always optional.
             The guidance is here for you either way.</p>
           </div>
-          <div className="flex min-h-[60vh] items-center justify-center bg-white px-8 py-16 md:min-h-screen">
+          <div className="flex min-h-[60vh] items-center justify-center px-8 py-16 md:min-h-screen">
             <form
               className="w-full max-w-md space-y-4"
               onSubmit={(e) => {
@@ -100,7 +98,6 @@ export default function LoginPage() {
           </div>
         </section>
       </main>
-      <Footer />
     </>
   )
 }

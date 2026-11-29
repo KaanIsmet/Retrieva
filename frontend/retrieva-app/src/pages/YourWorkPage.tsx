@@ -1,15 +1,15 @@
 import { Link } from 'react-router-dom'
 import Sidebar from '../components/Sidebar'
 import { useState } from 'react'
-import DocumentIcon from '../assets/Document.svg'
-
-
-
+import UploadFile from '../components/UploadFile'
 
 export default function YourWorkPage() {
 
   const [githubConnected, setGithubConnected] = useState(true)
   const [resumeAdded, setResumeAdded] = useState(true)
+  const [isImporting, setIsImporting] = useState(false)
+  const [resumeName, setResumeName] = useState('')
+  
   const githubData = [
     {
       githubName: 'maya-ai',
@@ -35,13 +35,6 @@ export default function YourWorkPage() {
           status: 'Ready',
         },
       ]
-    }
-  ]
-
-  const resumeData = [
-    {
-      resumeName: 'Maya-Chen-Resume.pdf',
-      resumeUrl: 'https://www.linkedin.com/in/john-doe-1234567890',
     }
   ]
 
@@ -79,7 +72,8 @@ export default function YourWorkPage() {
 
   
   const handleUploadResume = () => {
-
+    setIsImporting(true)
+    setResumeAdded(true)
   }
 
   const handleRefreshProjects = () => {
@@ -118,15 +112,10 @@ export default function YourWorkPage() {
           <div className='flex flex-col gap-4'>
             <div className='rounded-lg px-4 py-2.5 text-[13px] text-[#1c2422] border border-[#D6D3CA]'>
               <h2 className='text-lg font-bold'>Your resume</h2>
-              <span className="text-gray-500">
-                {resumeAdded ? `Added · ${resumeData[0].resumeName}` : 'Add your resume'}
-              </span>
-              <div className='flex items-center gap-2 border border-dashed border-[#D6D3CA] rounded-md p-2 my-4'>
-                <img src={DocumentIcon} alt='Document Icon' />
-                <p className='text-sm'>{resumeData[0].resumeName}</p>
-                <p>Uploaded · PDF · 218 KB</p> {/* TODO: Add file size */}
-              </div>
-              <p>Drop a file here or <span className='text-blue-500'>browse</span></p>
+              <UploadFile 
+                isImporting={isImporting}
+                onImportComplete={handleUploadResume}
+              />
             </div>
           </div>
         </div>
