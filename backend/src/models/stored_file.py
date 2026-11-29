@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import ForeignKey
+from sqlalchemy import ForeignKey, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from database import Base
@@ -10,7 +10,8 @@ class StoredFile(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
     original_name: Mapped[str]
-    stored_name: Mapped[str] = mapped_column(unique=True)  # uuid on disk
+    stored_name: Mapped[str] = mapped_column(unique=True)
+    extracted_text: Mapped[str | None] = mapped_column(Text, nullable=True)
     title: Mapped[str | None] = mapped_column(nullable=True)
     content_type: Mapped[str]
     size: Mapped[int]

@@ -19,6 +19,10 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     with engine.begin() as connection:
         connection.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
     Base.metadata.create_all(bind=engine)
+    with engine.begin() as connection:
+        connection.execute(text(
+            "ALTER TABLE stored_files ADD COLUMN IF NOT EXISTS extracted_text TEXT"
+        ))
     seed_default_user()
     yield
 

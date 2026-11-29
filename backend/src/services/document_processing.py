@@ -1,5 +1,7 @@
-from pathlib import Path
 import os
+from io import BytesIO
+
+from fastapi import HTTPException, status
 from openai import OpenAI
 from pypdf import PdfReader
 from sqlalchemy import delete, select, func
@@ -13,7 +15,6 @@ LLM_MODEL = os.getenv("OPENAI_CHAT_MODEL")
 EMBED_MODEL = os.getenv("OPENAI_EMBED_MODEL")
 EMBED_DIMENSIONS = 1536
 CHUNK_SIZE, OVERLAP, TOP_K = 800, 150, 4
-UPLOAD_DIR = Path("uploads")
 
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
@@ -24,13 +25,11 @@ SYSTEM_PROMPT = (
 )
 
 
-def load_text(path: str) -> str:
-    p = Path(path)
-    with p.open("rb") as f:
-        is_pdf = f.read(5) == b"%PDF-"
-    if is_pdf:
-        return "\n".join(page.extract_text() or "" for page in PdfReader(str(p)).pages)
-    return p.read_text(errors="ignore")
+def load_text(data: bytes) -> str:
+    if data[:5] == b"%PDF-":
+        pages = PdfReader(BytesIO(data)).pages
+        return "\n".join(page.extract_text() or "" for page in pages)
+    return data.decode(errors="ignore")
 
 
 def chunk(text: str, size: int = CHUNK_SIZE, overlap: int = OVERLAP) -> list[str]:
@@ -52,54 +51,33 @@ def embed(texts: list[str]) -> list[list[float]]:
     return [embedding.embedding for embedding in ordered_embeddings]
 
 
-def index_files(db: Session, paths: list[str] | None) -> str:
-    if not paths:
-        return "No files selected."
+def index_stored_file(db: Session, file_record: StoredFile) -> str:
+    text = file_record.extracted_text or ""
+    chunks = chunk(text)
+    if not chunks:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="No text could be read from the file",
+        )
 
-    total = 0
-    indexed_files = 0
-    try:
-        for path in paths:
-            identifier = Path(path).name
-            file_record = db.scalar(
-                select(StoredFile).where(StoredFile.stored_name == identifier)
+    db.flush()
+    db.execute(
+        delete(DocumentChunk).where(DocumentChunk.stored_file_id == file_record.id)
+    )
+    for start in range(0, len(chunks), 32):
+        batch = chunks[start : start + 32]
+        embeddings = embed(batch)
+        db.add_all(
+            DocumentChunk(
+                stored_file_id=file_record.id,
+                chunk_index=start + offset,
+                content=content,
+                embedding=embedding,
             )
-            if file_record is None and identifier.isdecimal():
-                file_record = db.get(StoredFile, int(identifier))
-            if file_record is None:
-                continue
-
-            file_path = UPLOAD_DIR / file_record.stored_name
-            if not file_path.is_file():
-                raise FileNotFoundError(f"Stored file is missing: {file_record.stored_name}")
-
-            chunks = chunk(load_text(str(file_path)))
-            db.execute(
-                delete(DocumentChunk).where(
-                    DocumentChunk.stored_file_id == file_record.id
-                )
-            )
-            for start in range(0, len(chunks), 32):
-                batch = chunks[start : start + 32]
-                embeddings = embed(batch)
-                db.add_all(
-                    DocumentChunk(
-                        stored_file_id=file_record.id,
-                        chunk_index=start + offset,
-                        content=content,
-                        embedding=embedding,
-                    )
-                    for offset, (content, embedding) in enumerate(zip(batch, embeddings))
-                )
-            total += len(chunks)
-            indexed_files += 1
-
-        db.commit()
-    except Exception:
-        db.rollback()
-        raise
-
-    return f"Indexed {total} chunks from {indexed_files} file(s)."
+            for offset, (content, embedding) in enumerate(zip(batch, embeddings))
+        )
+    db.flush()
+    return f"Indexed {len(chunks)} chunks from 1 file."
 
 
 def retrieve(db: Session, question: str, k: int = TOP_K) -> list[DocumentChunk]:
