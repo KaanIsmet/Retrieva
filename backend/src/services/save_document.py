@@ -1,5 +1,4 @@
 import uuid
-
 from fastapi import HTTPException, UploadFile, status
 from models.stored_file import StoredFile
 from services.document_processing import load_text
@@ -14,7 +13,7 @@ def save_document(
     title: str | None,
     description: str | None,
     db: Session,
-    user_id: int,
+    user_id: uuid.UUID,
 ) -> StoredFile:
     content_type = file.content_type
     if content_type is None or content_type not in ALLOWED_TYPES:

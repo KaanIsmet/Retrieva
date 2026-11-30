@@ -1,6 +1,6 @@
 import os
 from io import BytesIO
-
+import uuid
 from fastapi import HTTPException, status
 from openai import OpenAI
 from pypdf import PdfReader
@@ -80,7 +80,7 @@ def index_stored_file(db: Session, file_record: StoredFile) -> str:
     return f"Indexed {len(chunks)} chunks from 1 file."
 
 
-def retrieve(db: Session, question: str, user_id: int, k: int = TOP_K) -> list[DocumentChunk]:
+def retrieve(db: Session, question: str, user_id: uuid.UUID, k: int = TOP_K) -> list[DocumentChunk]:
 
     query_embedding = embed([question])[0]
 
@@ -94,7 +94,7 @@ def retrieve(db: Session, question: str, user_id: int, k: int = TOP_K) -> list[D
 
     return list(db.scalars(statement))
 
-def answer(db: Session, message: str, history: list, user_id: int):
+def answer(db: Session, message: str, history: list, user_id: uuid.UUID):
     count = db.scalar(
         select(func.count())
         .select_from(DocumentChunk)

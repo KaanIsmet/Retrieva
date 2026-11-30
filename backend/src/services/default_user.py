@@ -1,5 +1,5 @@
 import secrets
-
+import uuid
 from pwdlib import PasswordHash
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -27,7 +27,7 @@ def seed_default_user() -> None:
         )
 
 
-def get_default_user_id(db: Session) -> int:
+def get_default_user_id(db: Session) -> uuid.UUID:
     user_id = db.scalar(select(User.id).order_by(User.id).limit(1))
     if user_id is None:
         raise RuntimeError("The default user has not been seeded")
