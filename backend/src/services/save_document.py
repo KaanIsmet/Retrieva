@@ -2,7 +2,6 @@ import uuid
 
 from fastapi import HTTPException, UploadFile, status
 from models.stored_file import StoredFile
-from services.default_user import get_default_user_id
 from services.document_processing import load_text
 from sqlalchemy.orm import Session
 
@@ -15,6 +14,7 @@ def save_document(
     title: str | None,
     description: str | None,
     db: Session,
+    user_id: int,
 ) -> StoredFile:
     content_type = file.content_type
     if content_type is None or content_type not in ALLOWED_TYPES:
@@ -53,7 +53,7 @@ def save_document(
         )
 
     record = StoredFile(
-        user_id=get_default_user_id(db),
+        user_id=user_id,
         original_name=file.filename or "uploaded-file",
         stored_name=uuid.uuid4().hex,
         extracted_text=text,

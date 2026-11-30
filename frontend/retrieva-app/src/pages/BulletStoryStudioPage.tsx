@@ -78,10 +78,11 @@ export default function BulletStoryStudioPage() {
       if (message.trim() === '') {
         return
       }
-      const response = await fetch('http://127.0.0.1:8000/document/chat', {
+      const response = await fetch('http://localhost:8000/document/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message }),
+        credentials: 'include',
       })
       const data = await response.json()
       if (!response.ok || data.answer == null) {

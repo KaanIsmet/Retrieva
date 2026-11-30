@@ -80,26 +80,33 @@ def index_stored_file(db: Session, file_record: StoredFile) -> str:
     return f"Indexed {len(chunks)} chunks from 1 file."
 
 
-def retrieve(db: Session, question: str, k: int = TOP_K) -> list[DocumentChunk]:
+def retrieve(db: Session, question: str, user_id: int, k: int = TOP_K) -> list[DocumentChunk]:
 
     query_embedding = embed([question])[0]
 
     statement = (
         select(DocumentChunk)
+        .join(StoredFile, DocumentChunk.stored_file_id == StoredFile.id)
+        .where(StoredFile.user_id == user_id)
         .order_by(DocumentChunk.embedding.cosine_distance(query_embedding))
         .limit(k)
     )
 
     return list(db.scalars(statement))
 
-def answer(db: Session, message: str, history: list):
-    count = db.scalar(select(func.count()).select_from(DocumentChunk))
+def answer(db: Session, message: str, history: list, user_id: int):
+    count = db.scalar(
+        select(func.count())
+        .select_from(DocumentChunk)
+        .join(StoredFile, DocumentChunk.stored_file_id == StoredFile.id)
+        .where(StoredFile.user_id == user_id)
+    )
 
-    if count == 0:
+    if not count:
         yield "Upload and index some documents first"
         return
     
-    hits = retrieve(db, message)
+    hits = retrieve(db, message, user_id)
 
     context = "\n\n---\n\n".join(hit.content for hit in hits)
     messages = [
