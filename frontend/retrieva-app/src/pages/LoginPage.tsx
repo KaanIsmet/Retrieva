@@ -13,14 +13,15 @@ export default function LoginPage() {
     setError('')
     setLoading(true)
 
+
     try {
-        // TODO: Add login endpoint
-        const response = await fetch('http://127.0.0.1:8000/user/login', {
+        const response = await fetch('http://localhost:8000/user/login', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
             },
             body: JSON.stringify({ username, password }),
+            credentials: 'include',
         })
         if (response.status === 200) {
             navigate('/your-work')

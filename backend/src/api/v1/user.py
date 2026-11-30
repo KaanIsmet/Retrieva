@@ -1,13 +1,16 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from pwdlib import PasswordHash
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-
+import secrets
+from models.AuthSession import AuthSession
+from datetime import datetime, timezone, timedelta
 
 from database import get_db
 from models.user import User
 from schemas.user import UserCreate, UserRead, UserLogin
+from services.auth import get_current_user
 
 user_router = APIRouter(prefix="/user", tags=["user"])
 password_hash = PasswordHash.recommended()
@@ -38,6 +41,10 @@ def get_users(db: Session = Depends(get_db)) -> list[User]:
 
     return list(db.scalars(select(User).order_by(User.id)).all())
 
+@user_router.get("/me", response_model=UserRead)
+def get_me(current_user: User = Depends(get_current_user)) -> User:
+    return current_user
+
 @user_router.get("/{id}", response_model=UserRead)
 def get_user(user_id, db: Session = Depends(get_db)) -> User:
     user = db.get(User, user_id)
@@ -50,7 +57,8 @@ def get_user(user_id, db: Session = Depends(get_db)) -> User:
 
 
 @user_router.post("/login", response_model=UserRead)
-def login_user(credentials: UserLogin, db: Session = Depends(get_db)) -> User:
+def login_user(credentials: UserLogin, response: Response, db: Session = Depends(get_db)) -> User:
+
     user = db.scalar(select(User).where(User.username == credentials.username))
     if user is None:
         raise HTTPException(
@@ -62,4 +70,14 @@ def login_user(credentials: UserLogin, db: Session = Depends(get_db)) -> User:
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid username or password"
         )
+    token = secrets.token_urlsafe(32)
+    db.add(AuthSession(token=token, user_id=user.id, expires_at=datetime.now(timezone.utc) + timedelta(days=30)))
+    db.commit()
+    response.set_cookie(
+        key="session",
+        value=token,
+        httponly=True,
+        samesite="lax",
+    )
+
     return user

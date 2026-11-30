@@ -14,7 +14,8 @@ export default function UploadFile({ isImporting, onImportComplete }: UploadFile
             formData.append('file', files[0]);
             const res = await fetch('http://localhost:8000/document/', {
                 method: 'POST',
-                body: formData
+                body: formData,
+                credentials: 'include',
             });
             if (!res.ok) {
                 throw Error('Unable to upload file');

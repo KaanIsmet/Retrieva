@@ -14,8 +14,8 @@ export default function SignupPage() {
         setError('')
         setLoading(true)
         try {
-            // TODO: Add signup endpoint
-            const response = await fetch('http://localhost:3000/api/signup', {
+            
+            const response = await fetch('http://localhost:8000/user/', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
