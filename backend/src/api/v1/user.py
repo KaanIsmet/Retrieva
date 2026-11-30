@@ -9,7 +9,7 @@ from datetime import datetime, timezone, timedelta
 
 from database import get_db
 from models.user import User
-from schemas.user import UserCreate, UserRead, UserLogin
+from schemas.user import UserCreate, UserRead, UserLogin, UserResponse
 from services.auth import get_current_user
 
 user_router = APIRouter(prefix="/user", tags=["user"])
@@ -36,10 +36,11 @@ def register_user(user: UserCreate, db: Session = Depends(get_db)) -> User:
     return db_user
 
 
-@user_router.get("/", response_model=list[UserRead])
-def get_users(db: Session = Depends(get_db)) -> list[User]:
+@user_router.get("/", response_model=list[UserResponse])
+def get_users(db: Session = Depends(get_db)) -> list[UserResponse]:
 
-    return list(db.scalars(select(User).order_by(User.id)).all())
+    users = db.scalars(select(User).order_by(User.id)).all()
+    return [UserResponse(username=user.username, email=user.email) for user in users if user is not None]
 
 @user_router.get("/me", response_model=UserRead)
 def get_me(current_user: User = Depends(get_current_user)) -> User:
