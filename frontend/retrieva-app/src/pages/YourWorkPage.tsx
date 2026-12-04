@@ -3,7 +3,6 @@ import Sidebar from '../components/Sidebar'
 import { useState } from 'react'
 import UploadFile, { type ResumeUploadStatus } from '../components/UploadFile'
 import repoIcon from '../assets/repo.svg'
-import { type GithubData } from './BulletStoryStudioPage'
 
 type ProjectRow = {
   projectName: string
@@ -247,7 +246,7 @@ function StatusDash() {
 
 async function getGithubRepos(username: string) {
   let page = 1
-  let repos: GithubRepo[] = []
+  const repos: GithubRepo[] = []
   while (true) {
     try {
       const response = await fetch(`https://api.github.com/users/${username}/repos?per_page=100&page=${page}`)

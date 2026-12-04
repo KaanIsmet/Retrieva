@@ -11,16 +11,6 @@ export type GithubData = {
   repoName: string
 }
 
-interface DraftData {
-  draftName: string,
-  bullets: string[]
-}
-
-interface StarData {
-  id: string,
-  label: string
-}
-
 export default function BulletStoryStudioPage(repo: GithubData) {
 
   const draftData = [
@@ -53,37 +43,13 @@ export default function BulletStoryStudioPage(repo: GithubData) {
     { roleName: 'Target role: Software engineer', description: 'Software engineering' },
   ]
 
-  const starData = [
-    { id: 'situation', label: 'Situation' },
-    { id: 'task', label: 'Task' },
-    { id: 'action', label: 'Action' },
-    { id: 'result', label: 'Result' },
-  ]
   const [readme, setReadme] = useState<string>('')
   const [prompts, setPrompts] = useState<string[]>([])
   const [responses, setResponses] = useState<string[]>([])
   const [selectedDraft, setSelectedDraft] = useState(draftData[0].draftName)
   const [selectedRole, setSelectedRole] = useState(roleData[0].roleName)
-  const [savedBullets, setSavedBullets] = useState<string[]>([])
-  const [copiedSource, setCopiedSource] = useState<string | null>(null)
+
   const [message, setMessage] = useState('')
-
-  const activeDraft = draftData.find((draft) => draft.draftName === selectedDraft) ?? draftData[0]
-
-  const handleCopy = async (text: string, source: string) => {
-    try {
-      await navigator.clipboard.writeText(text)
-    } catch {
-      // Clipboard can be blocked outside a secure user gesture.
-    }
-    setCopiedSource(source)
-  }
-
-  const handleSave = (source: string) => {
-    setSavedBullets((current) =>
-      current.includes(source) ? current.filter((item) => item !== source) : [...current, source],
-    )
-  }
 
   useEffect(() => {
     const username = repo.username
