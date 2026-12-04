@@ -3,10 +3,26 @@ import { useState, useEffect } from 'react'
 import Sidebar from '../components/Sidebar'
 import arrow from '../assets/arrow.svg'
 import Source from '../components/Source'
+import GenerateBullets from '../components/GenerateBullets'
+import GenerateStars from '../components/GenerateStars'
 
+export type GithubData = {
+  username: string,
+  repoName: string
+}
 
+interface DraftData {
+  draftName: string,
+  bullets: string[]
+}
 
-export default function BulletStoryStudioPage() {
+interface StarData {
+  id: string,
+  label: string
+}
+
+export default function BulletStoryStudioPage(repo: GithubData) {
+
   const draftData = [
     {
       draftName: 'campus-feedback',
@@ -43,7 +59,7 @@ export default function BulletStoryStudioPage() {
     { id: 'action', label: 'Action' },
     { id: 'result', label: 'Result' },
   ]
-
+  const [readme, setReadme] = useState<string>('')
   const [prompts, setPrompts] = useState<string[]>([])
   const [responses, setResponses] = useState<string[]>([])
   const [selectedDraft, setSelectedDraft] = useState(draftData[0].draftName)
@@ -70,8 +86,34 @@ export default function BulletStoryStudioPage() {
   }
 
   useEffect(() => {
-    console.log(prompts, responses)
-  }, [prompts, responses])
+    const username = repo.username
+    const repoName = repo.repoName
+    if (!username || !repoName) {
+      return
+    }
+
+    let cancelled = false
+    async function fetchData() {
+      const url = `https://api.github.com/repos/${encodeURIComponent(username)}/${encodeURIComponent(repoName)}/readme`
+      const response = await fetch(url, {
+        headers: {
+          'Accept': 'application/vnd.github.raw'
+        }
+      })
+      if (!response.ok) {
+        console.error("Unable to fetch github api")
+        return
+      }
+      const text = await response.text()
+      if (!cancelled) {
+        setReadme(text)
+      }
+    }
+    fetchData()
+    return () => {
+      cancelled = true
+    }
+  }, [repo.username, repo.repoName])
 
   const handleAskAI = async (message: string) => {
     try {
@@ -98,7 +140,6 @@ export default function BulletStoryStudioPage() {
 
   return (
     <>
-      
       <main className="ml-96! mr-0! w-[calc(100%-24rem)]! max-w-none!">
         <Sidebar />
         <div className="flex justify-between gap-4">
@@ -121,56 +162,13 @@ export default function BulletStoryStudioPage() {
           <section className="mt-8">
             <div className="mb-4 flex items-baseline justify-between gap-4">
               <h2 className="text-xl">Resume bullets</h2>
-              <p className="text-sm text-[#7a7a7a]">
-                {activeDraft.bullets.length} {activeDraft.bullets.length === 1 ? 'draft' : 'drafts'} · Review before using
-              </p>
+              
             </div>
-            <ul className="flex flex-col gap-4">
-              {activeDraft.bullets.map((bullet, index) => (
-                <li
-                  key={bullet.source}
-                  className="rounded-xl border border-[#E6E2D8] bg-white px-5 py-5"
-                >
-                  <div className="text-xs tracking-wide text-[#8d8d8d]">
-                    {String(index + 1).padStart(2, '0')}
-                  </div>
-                  <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-[#1c2422]">
-                    {bullet.bullet}
-                  </p>
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                    <span className="rounded-md bg-[#F3F1E8] px-3 py-1.5 text-xs text-[#5f6a66]">
-                      {bullet.source}
-                    </span>
-                    <div className="flex items-center gap-5 text-sm text-[#4d4d4d]">
-                      <button
-                        type="button"
-                        onClick={() => handleCopy(bullet.bullet, bullet.source)}
-                        className="hover:text-[#1c2422]"
-                      >
-                        {copiedSource === bullet.source ? 'Copied' : 'Copy'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleSave(bullet.source)}
-                        className="hover:text-[#1c2422]"
-                      >
-                        {savedBullets.includes(bullet.source) ? 'Saved' : 'Save +'}
-                      </button>
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <GenerateBullets readme={readme} />
             <div>
               <h2>Interview story · STAR starter</h2>
               <p>STAR = Situation, Task, Action, Result. Start with what we know.</p>
-              <div className="grid grid-cols-2 gap-4 border border-[#E4E1D8] rounded-lg p-4">
-                {starData.map((star) => (
-                  <div className="border border-[#E4E1D8] rounded-lg p-4" key={star.id}>
-                    <h3>{star.label}</h3>
-                  </div>
-                ))}
-              </div>
+              <GenerateStars readme={readme} />
               <div className="flex flex-col items-center gap-2 mt-4 bg-[#F4F2EA] rounded-lg p-2 min-h-24">
                 <h3 className="text-sm font-bold text-left px-4">Your AI writing coach:</h3>
                 <div className="flex flex-col w-full items-center gap-2">
@@ -195,7 +193,6 @@ export default function BulletStoryStudioPage() {
                 </div>
               </div>
             </div>
-          
         </section>
         </div>
         <Source />

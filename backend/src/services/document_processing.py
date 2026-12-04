@@ -18,11 +18,34 @@ CHUNK_SIZE, OVERLAP, TOP_K = 800, 150, 4
 
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
-SYSTEM_PROMPT = (
-    "Answer the question using ONLY the context below. "
-    "If the context does not contain the answer, say "
-    "\"I don't know based on the provided documents.\"\n\nContext:\n{context}"
-)
+PROMPTS = {
+    "coach": (
+        "Answer the question using ONLY the context below. "
+        "If the context does not contain the answer, say "
+        "\"I don't know based on the provided documents.\"\n\n"
+        "Context:\n{context}"
+    ),
+    "bullets": (
+        "Write resume bullets from ONLY the context below. "
+        "Each bullet is one or two lines, starts with a past-tense verb, "
+        "and names the concrete work the text supports. "
+        "After each bullet, add a source citation in the form "
+        "[1] path:line-range, using a file path or notebook cell range that appears in the context. "
+        "Write 2 to 4 bullets. "
+        "If the context is too thin to support a bullet, say what evidence is missing.\n\n"
+        "Context:\n{context}"
+    ),
+    "star": (
+        "Write one interview story from ONLY the context below, "
+        "using these labels on their own lines: Situation, Task, Action, Result. "
+        "Situation is the setting. Task is what the person was responsible for. "
+        "Action is the specific work they did. Result is the outcome the text supports. "
+        "Keep each field to one or two sentences. "
+        "If a field is not supported by the context, write "
+        "\"Not in the documents yet.\" for that field.\n\n"
+        "Context:\n{context}"
+    ),
+}
 
 
 def load_text(data: bytes) -> str:
@@ -94,7 +117,7 @@ def retrieve(db: Session, question: str, user_id: uuid.UUID, k: int = TOP_K) -> 
 
     return list(db.scalars(statement))
 
-def answer(db: Session, message: str, history: list, user_id: uuid.UUID):
+def answer(db: Session, message: str, history: list, user_id: uuid.UUID, task: str = "coach"):
     count = db.scalar(
         select(func.count())
         .select_from(DocumentChunk)
@@ -110,7 +133,7 @@ def answer(db: Session, message: str, history: list, user_id: uuid.UUID):
 
     context = "\n\n---\n\n".join(hit.content for hit in hits)
     messages = [
-        {"role": "system", "content": SYSTEM_PROMPT.format(context=context)},
+        {"role": "system", "content": PROMPTS[task].format(context=context)},
         {"role": "user", "content": message},
     ]
 

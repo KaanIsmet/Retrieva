@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 from fastapi import UploadFile
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -39,3 +40,4 @@ class DocumentUpdate(BaseModel):
 
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1)
+    task: Literal["coach", "bullets", "star"] = "coach"
