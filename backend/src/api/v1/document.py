@@ -61,5 +61,11 @@ def chat_model(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    parts = list(generate_answer(db, request.message, history=[], user_id=current_user.id))
+    parts = list(generate_answer(
+        db,
+        request.message,
+        history=[],
+        user_id=current_user.id,
+        task=request.task,
+    ))
     return {"answer": parts[-1] if parts else ""}

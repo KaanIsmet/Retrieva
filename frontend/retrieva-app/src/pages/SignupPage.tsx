@@ -1,6 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useState } from 'react';
-import Footer from '../components/Footer';
 
 export default function SignupPage() {
     const [username, setUsername] = useState('')
