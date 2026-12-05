@@ -1,8 +1,9 @@
-import { Link } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import Sidebar from '../components/Sidebar'
 import { useState } from 'react'
 import UploadFile, { type ResumeUploadStatus } from '../components/UploadFile'
 import repoIcon from '../assets/repo.svg'
+import { useAuth } from '../auth/auth-context'
 
 type ProjectRow = {
   projectName: string
@@ -21,7 +22,8 @@ type GithubRepo = {
 }
 
 export default function YourWorkPage() {
-
+  const { user, loading } = useAuth()
+  
   const [githubConnected, setGithubConnected] = useState(false)
   const [resumeAdded, setResumeAdded] = useState(false)
   const [isImporting, setIsImporting] = useState(false)
@@ -37,6 +39,13 @@ export default function YourWorkPage() {
   const studioPath = githubData[0]?.githubName && selectedRepo
     ? `/studio/${encodeURIComponent(githubData[0].githubName)}/${encodeURIComponent(selectedRepo.projectName)}`
     : null
+
+  if (loading) {
+    return <div>Loading...</div>
+  }
+  if (!user) {
+    return <Navigate to="/login" replace />
+  }
 
   const handleUploadResume = ({ name, ok, message }: ResumeUploadStatus) => {
     setIsImporting(false)

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom';
+import { useAuth, type User } from '../auth/auth-context';
 
 export default function LoginPage() {
     const [ username, setUsername ] = useState('');
@@ -8,6 +9,7 @@ export default function LoginPage() {
     const [ error, setError ] = useState('');
     const [ loading, setLoading ] = useState(false);
     const navigate = useNavigate();
+    const { setUser } = useAuth();
 
   const handleLogin = async () => {
     setError('')
@@ -24,6 +26,8 @@ export default function LoginPage() {
             credentials: 'include',
         })
         if (response.status === 200) {
+            const data: User = await response.json()
+            setUser(data)
             navigate('/your-work')
         } else {
             setError('Invalid username or password')
