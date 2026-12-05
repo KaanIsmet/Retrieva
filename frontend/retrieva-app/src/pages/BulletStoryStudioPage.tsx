@@ -1,10 +1,10 @@
-import { Link } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import Sidebar from '../components/Sidebar'
 import arrow from '../assets/arrow.svg'
-import Source from '../components/Source'
 import GenerateBullets from '../components/GenerateBullets'
 import GenerateStars from '../components/GenerateStars'
+import { useAuth } from '../auth/auth-context'
 
 export type GithubData = {
   username: string,
@@ -12,6 +12,8 @@ export type GithubData = {
 }
 
 export default function BulletStoryStudioPage(repo: GithubData) {
+
+  
 
   const draftData = [
     {
@@ -51,6 +53,8 @@ export default function BulletStoryStudioPage(repo: GithubData) {
 
   const [message, setMessage] = useState('')
 
+  
+
   useEffect(() => {
     const username = repo.username
     const repoName = repo.repoName
@@ -80,6 +84,14 @@ export default function BulletStoryStudioPage(repo: GithubData) {
       cancelled = true
     }
   }, [repo.username, repo.repoName])
+
+  const { user, loading } = useAuth()
+  if (loading) {
+    return <div>Loading...</div>
+  }
+  if (!user) {
+    return <Navigate to="/login" replace />
+  }
 
   const handleAskAI = async (message: string) => {
     try {
@@ -161,7 +173,6 @@ export default function BulletStoryStudioPage(repo: GithubData) {
             </div>
         </section>
         </div>
-        <Source />
         </div>
       </main>
     </>
