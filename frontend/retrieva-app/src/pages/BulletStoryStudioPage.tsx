@@ -4,7 +4,8 @@ import Sidebar from '../components/Sidebar'
 import arrow from '../assets/arrow.svg'
 import GenerateBullets from '../components/GenerateBullets'
 import GenerateStars from '../components/GenerateStars'
-import { useAuth } from '../auth/auth-context'
+import { postChat, withCalls } from '../api/chat'
+import { useAuth, type User } from '../auth/auth-context'
 
 export type GithubData = {
   username: string,
@@ -52,6 +53,7 @@ export default function BulletStoryStudioPage(repo: GithubData) {
   const [selectedRole, setSelectedRole] = useState(roleData[0].roleName)
 
   const [message, setMessage] = useState('')
+  const [coachError, setCoachError] = useState<string | null>(null)
 
   
 
@@ -85,7 +87,28 @@ export default function BulletStoryStudioPage(repo: GithubData) {
     }
   }, [repo.username, repo.repoName])
 
-  const { user, loading } = useAuth()
+  const { user, loading, setUser } = useAuth()
+
+  useEffect(() => {
+    let cancelled = false
+    async function refreshAllowance() {
+      try {
+        const response = await fetch('http://localhost:8000/user/me', {
+          credentials: 'include',
+        })
+        if (!response.ok) return
+        const data: User = await response.json()
+        if (!cancelled) setUser(data)
+      } catch (error) {
+        console.error(error)
+      }
+    }
+    void refreshAllowance()
+    return () => {
+      cancelled = true
+    }
+  }, [setUser])
+
   if (loading) {
     return <div>Loading...</div>
   }
@@ -93,26 +116,23 @@ export default function BulletStoryStudioPage(repo: GithubData) {
     return <Navigate to="/login" replace />
   }
 
+  const remaining = user.calls_remaining ?? 0
+  const outOfCalls = remaining <= 0
+
   const handleAskAI = async (message: string) => {
     try {
-      if (message.trim() === '') {
+      if (message.trim() === '' || outOfCalls) {
         return
       }
-      const response = await fetch('http://localhost:8000/document/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message }),
-        credentials: 'include',
-      })
-      const data = await response.json()
-      if (!response.ok || data.answer == null) {
-        throw new Error('Failed to ask AI')
-      }
+      setCoachError(null)
+      const result = await postChat(message, 'coach')
       setPrompts((current) => [...current, message])
-      setResponses((current) => [...current, data.answer])
+      setResponses((current) => [...current, result.answer])
+      setUser((current) => withCalls(current, result))
+      setMessage('')
     } catch (error) {
       console.error(error)
-      setResponses((current) => [...current, 'Failed to ask AI'])
+      setCoachError(error instanceof Error ? error.message : 'Failed to ask AI')
     }
   }
 
@@ -124,6 +144,11 @@ export default function BulletStoryStudioPage(repo: GithubData) {
           <div className="w-3/4">
           <h1>Make your work speak for you</h1>
           <p>A first draft grounded in your project. You have the final word.</p>
+          <p className="text-sm text-[#5c6b66]">
+            {outOfCalls
+              ? `No calls left this month. Resets ${formatReset(user.calls_reset_at)}.`
+              : `${remaining} of ${user.calls_limit} calls left this month. Resets ${formatReset(user.calls_reset_at)}.`}
+          </p>
           <div className="grid w-full grid-cols-1 items-center rounded-lg border border-[#E4E1D8] bg-[#F7F6F1] sm:grid-cols-2">
             <Dropdown
               options={draftData.map((draft) => draft.draftName)}
@@ -164,10 +189,16 @@ export default function BulletStoryStudioPage(repo: GithubData) {
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                     />
-                    <button onClick={() => handleAskAI(message)} className="bg-[#1c2422] text-white rounded-lg p-2">
+                    <button
+                      type="button"
+                      onClick={() => handleAskAI(message)}
+                      disabled={outOfCalls}
+                      className="bg-[#1c2422] text-white rounded-lg p-2 disabled:opacity-40"
+                    >
                       <img src={arrow} alt="arrow" className="w-6 h-6" />
                     </button>
                   </div>
+                  {coachError && <p className="text-sm">{coachError}</p>}
                 </div>
               </div>
             </div>
@@ -177,6 +208,15 @@ export default function BulletStoryStudioPage(repo: GithubData) {
       </main>
     </>
   )
+}
+
+function formatReset(iso: string): string {
+  return new Date(iso).toLocaleDateString(undefined, {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
 }
 
 function Dropdown({

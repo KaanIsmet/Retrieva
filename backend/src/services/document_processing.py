@@ -15,6 +15,7 @@ LLM_MODEL = os.getenv("OPENAI_CHAT_MODEL")
 EMBED_MODEL = os.getenv("OPENAI_EMBED_MODEL")
 EMBED_DIMENSIONS = 1536
 CHUNK_SIZE, OVERLAP, TOP_K = 800, 150, 4
+EMPTY_LIBRARY_ANSWER = "Upload and index some documents first"
 
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
@@ -117,16 +118,19 @@ def retrieve(db: Session, question: str, user_id: uuid.UUID, k: int = TOP_K) -> 
 
     return list(db.scalars(statement))
 
-def answer(db: Session, message: str, history: list, user_id: uuid.UUID, task: str = "coach"):
+def user_has_chunks(db: Session, user_id: uuid.UUID) -> bool:
     count = db.scalar(
         select(func.count())
         .select_from(DocumentChunk)
         .join(StoredFile, DocumentChunk.stored_file_id == StoredFile.id)
         .where(StoredFile.user_id == user_id)
     )
+    return bool(count)
 
-    if not count:
-        yield "Upload and index some documents first"
+
+def answer(db: Session, message: str, history: list, user_id: uuid.UUID, task: str = "coach"):
+    if not user_has_chunks(db, user_id):
+        yield EMPTY_LIBRARY_ANSWER
         return
     
     hits = retrieve(db, message, user_id)

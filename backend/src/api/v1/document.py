@@ -1,5 +1,10 @@
 
-from services.document_processing import index_stored_file, answer as generate_answer
+from services.document_processing import (
+    EMPTY_LIBRARY_ANSWER,
+    index_stored_file,
+    user_has_chunks,
+    answer as generate_answer,
+)
 
 from sqlalchemy import select
 from database import get_db
@@ -9,7 +14,8 @@ from models.user import User
 from sqlalchemy.orm import Session
 
 
-from schemas.document import ChatRequest, DocumentCreate, DocumentRead
+from schemas.document import ChatRequest, ChatResponse, DocumentCreate, DocumentRead
+from services.allowance import release_credit, reserve_call, sync_allowance
 from services.auth import get_current_user
 from services.save_document import save_document
 document_router = APIRouter(prefix="/document", tags=["document"])
@@ -55,17 +61,44 @@ def post_document(
     db.refresh(record)
     return DocumentRead.model_validate(record)
 
-@document_router.post("/chat", status_code=status.HTTP_200_OK)
+@document_router.post("/chat", response_model=ChatResponse, status_code=status.HTTP_200_OK)
 def chat_model(
     request: ChatRequest,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
-):
-    parts = list(generate_answer(
-        db,
-        request.message,
-        history=[],
-        user_id=current_user.id,
-        task=request.task,
-    ))
-    return {"answer": parts[-1] if parts else ""}
+) -> ChatResponse:
+    if not user_has_chunks(db, current_user.id):
+        sync_allowance(current_user)
+        db.commit()
+        db.refresh(current_user)
+        return ChatResponse(
+            answer=EMPTY_LIBRARY_ANSWER,
+            calls_remaining=current_user.calls_remaining,
+            calls_reset_at=current_user.calls_reset_at,
+        )
+
+    user, event_id = reserve_call(db, current_user)
+    user_id = user.id
+    try:
+        parts = list(generate_answer(
+            db,
+            request.message,
+            history=[],
+            user_id=user_id,
+            task=request.task,
+        ))
+    except Exception:
+        db.rollback()
+        release_credit(db, user_id)
+        raise
+
+    answer = parts[-1] if parts else ""
+    if answer == EMPTY_LIBRARY_ANSWER:
+        user = release_credit(db, user_id, event_id)
+    else:
+        db.refresh(user)
+    return ChatResponse(
+        answer=answer,
+        calls_remaining=user.calls_remaining,
+        calls_reset_at=user.calls_reset_at,
+    )
