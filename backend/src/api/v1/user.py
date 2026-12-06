@@ -9,14 +9,15 @@ from datetime import datetime, timezone, timedelta
 
 from database import get_db
 from models.user import User
-from schemas.user import UserCreate, UserRead, UserLogin, UserResponse
+from schemas.user import UserAccount, UserCreate, UserRead, UserLogin, UserResponse
+from services.allowance import sync_allowance
 from services.auth import get_current_user
 
 user_router = APIRouter(prefix="/user", tags=["user"])
 password_hash = PasswordHash.recommended()
 
 
-@user_router.post("/", response_model=UserRead, status_code=status.HTTP_201_CREATED)
+@user_router.post("/", response_model=UserAccount, status_code=status.HTTP_201_CREATED)
 def register_user(user: UserCreate, db: Session = Depends(get_db)) -> User:
     db_user = User(
         username=user.username,
@@ -42,8 +43,14 @@ def get_users(db: Session = Depends(get_db)) -> list[UserResponse]:
     users = db.scalars(select(User).order_by(User.id)).all()
     return [UserResponse(username=user.username, email=user.email) for user in users if user is not None]
 
-@user_router.get("/me", response_model=UserRead)
-def get_me(current_user: User = Depends(get_current_user)) -> User:
+@user_router.get("/me", response_model=UserAccount)
+def get_me(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> User:
+    sync_allowance(current_user)
+    db.commit()
+    db.refresh(current_user)
     return current_user
 
 @user_router.get("/{id}", response_model=UserRead)
@@ -57,7 +64,7 @@ def get_user(user_id, db: Session = Depends(get_db)) -> User:
     return user
 
 
-@user_router.post("/login", response_model=UserRead)
+@user_router.post("/login", response_model=UserAccount)
 def login_user(credentials: UserLogin, response: Response, db: Session = Depends(get_db)) -> User:
 
     user = db.scalar(select(User).where(User.username == credentials.username))
@@ -71,9 +78,11 @@ def login_user(credentials: UserLogin, response: Response, db: Session = Depends
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid username or password"
         )
+    sync_allowance(user)
     token = secrets.token_urlsafe(32)
     db.add(AuthSession(token=token, user_id=user.id, expires_at=datetime.now(timezone.utc) + timedelta(days=30)))
     db.commit()
+    db.refresh(user)
     response.set_cookie(
         key="session",
         value=token,

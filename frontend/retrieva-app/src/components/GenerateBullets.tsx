@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { postChat, withCalls } from "../api/chat";
+import { useAuth } from "../auth/auth-context";
 
 interface GenerateBulletsProps {
     readme: string;
@@ -8,29 +10,23 @@ export default function GenerateBullets({ readme }: GenerateBulletsProps) {
     const [answer, setAnswer] = useState('')
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
-    const canGenerate = readme.trim().length > 0 && !loading
+    const { user, setUser } = useAuth()
+    const outOfCalls = (user?.calls_remaining ?? 0) <= 0
+    const canGenerate = readme.trim().length > 0 && !loading && !outOfCalls
 
     const handleGenerateBullets = async () => {
-        if (!readme.trim()) {
+        if (!readme.trim() || outOfCalls) {
             return
         }
         setLoading(true)
         setError(null)
         try {
-            const response = await fetch('http://localhost:8000/document/chat', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ message: readme, task: 'bullets' }),
-                credentials: 'include',
-            })
-            const data = await response.json()
-            if (!response.ok || data.answer == null) {
-                throw new Error('Failed to generate bullets')
-            }
-            setAnswer(data.answer)
+            const result = await postChat(readme, 'bullets')
+            setAnswer(result.answer)
+            setUser((current) => withCalls(current, result))
         } catch (error) {
             console.error(error)
-            setError('Failed to generate bullets')
+            setError(error instanceof Error ? error.message : 'Failed to generate bullets')
         } finally {
             setLoading(false)
         }

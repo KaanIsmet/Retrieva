@@ -6,9 +6,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const [loading, setLoading] = useState(true)
     const epoch = useRef(0)
 
-    const setUser = useCallback((next: User | null) => {
+    const setUser = useCallback((next: User | null | ((current: User | null) => User | null)) => {
         epoch.current += 1
-        setUserState(next)
+        setUserState((current) => typeof next === 'function' ? next(current) : next)
         setLoading(false)
     }, [])
 
