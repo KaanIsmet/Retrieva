@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom'
-import { useState } from 'react'
 import logo from '../assets/Retrieva.svg'
 import yourWorkIcon from '../assets/work.svg'
 import studioIcon from '../assets/studio.svg'

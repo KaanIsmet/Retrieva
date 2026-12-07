@@ -23,7 +23,6 @@ type GithubRepo = {
 
 export default function YourWorkPage() {
   const { user, loading } = useAuth()
-  
   const [githubConnected, setGithubConnected] = useState(false)
   const [resumeAdded, setResumeAdded] = useState(false)
   const [isImporting, setIsImporting] = useState(false)
@@ -31,7 +30,6 @@ export default function YourWorkPage() {
   const [resumeError, setResumeError] = useState('')
   const [githubUsername, setGithubUsername] = useState('')
   const [githubError, setGithubError] = useState('')
-
   const [githubData, setGithubData] = useState<GithubAccount[]>([])
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
   const repos = githubData[0]?.repos ?? []
@@ -84,9 +82,6 @@ export default function YourWorkPage() {
         return
       }
       const profileData: { login?: string; name?: string | null } = await profileResponse.json()
-
-
-
       const reposResponse = await getGithubRepos(username)
       if (reposResponse.length === 0) {
         setGithubError('Could not load repositories.')

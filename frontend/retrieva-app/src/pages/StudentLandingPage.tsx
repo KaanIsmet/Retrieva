@@ -38,9 +38,7 @@ export default function StudentLandingPage() {
             <div className="min-w-0 w-full flex-1">
               <LandingPageContent_firstSection />
             </div>
-            
           </div>
-          
         </section>
         <div className="w-full">
               <LandingPageContent_secondSection />
