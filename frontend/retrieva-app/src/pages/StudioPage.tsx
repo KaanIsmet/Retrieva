@@ -14,48 +14,11 @@ export type GithubData = {
 
 export default function BulletStoryStudioPage(repo: GithubData) {
 
-  
-
-  const draftData = [
-    {
-      draftName: 'campus-feedback',
-      bullets: [
-        {
-          bullet: 'Built a text-classification pipeline with TF-IDF and logistic regression in Python.',
-          source: '[1] src/train.py:18-42',
-        },
-        {
-          bullet: 'Evaluated held-out predictions with an accuracy score and a confusion matrix.',
-          source: '[2] baseline.ipynb · cells 8-10',
-        },
-      ],
-    },
-    {
-      draftName: 'course-planner',
-      bullets: [
-        {
-          bullet: 'Built a course planner that suggests schedules from degree requirements and completed classes.',
-          source: '[1] src/planner.py:12-40',
-        },
-      ],
-    },
-  ]
-
-  const roleData = [
-    { roleName: 'Target role: Data science intern', description: 'Data science internship' },
-    { roleName: 'Target role: Software engineer', description: 'Software engineering' },
-  ]
-
   const [readme, setReadme] = useState<string>('')
   const [prompts, setPrompts] = useState<string[]>([])
   const [responses, setResponses] = useState<string[]>([])
-  const [selectedDraft, setSelectedDraft] = useState(draftData[0].draftName)
-  const [selectedRole, setSelectedRole] = useState(roleData[0].roleName)
-
   const [message, setMessage] = useState('')
   const [coachError, setCoachError] = useState<string | null>(null)
-
-  
 
   useEffect(() => {
     const username = repo.username
@@ -149,18 +112,6 @@ export default function BulletStoryStudioPage(repo: GithubData) {
               ? `No calls left this month. Resets ${formatReset(user.calls_reset_at)}.`
               : `${remaining} of ${user.calls_limit} calls left this month. Resets ${formatReset(user.calls_reset_at)}.`}
           </p>
-          <div className="grid w-full grid-cols-1 items-center rounded-lg border border-[#E4E1D8] bg-[#F7F6F1] sm:grid-cols-2">
-            <Dropdown
-              options={draftData.map((draft) => draft.draftName)}
-              value={selectedDraft}
-              onChange={setSelectedDraft}
-            />
-            <Dropdown
-              options={roleData.map((role) => role.roleName)}
-              value={selectedRole}
-              onChange={setSelectedRole}
-            />
-          </div>
           <Link to="/your-work" className="text-sm text-[#5c6b66]">Back to your work</Link>
           <section className="mt-8">
             <div className="mb-4 flex items-baseline justify-between gap-4">
@@ -217,46 +168,4 @@ function formatReset(iso: string): string {
     year: 'numeric',
     timeZone: 'UTC',
   })
-}
-
-function Dropdown({
-  options,
-  value,
-  onChange,
-}: {
-  options: string[]
-  value: string
-  onChange: (value: string) => void
-}) {
-  const [isOpen, setIsOpen] = useState(false)
-
-  return (
-    <div className="relative w-full">
-      <button
-        type="button"
-        onClick={() => setIsOpen((open) => !open)}
-        className="flex w-full items-center justify-between px-2 py-1 text-left text-sm text-[#1c2422]"
-      >
-        {value}
-        <span aria-hidden="true" className="text-[#6d7c78]">▾</span>
-      </button>
-      {isOpen && (
-        <div className="absolute top-full left-0 z-10 mt-1 w-full rounded-md border border-[#E4E1D8] bg-white p-1 shadow-[var(--shadow)]">
-          {options.map((option) => (
-            <button
-              key={option}
-              type="button"
-              onClick={() => {
-                onChange(option)
-                setIsOpen(false)
-              }}
-              className="w-full rounded px-3 py-2 text-left text-sm hover:bg-[#F4F2EA]"
-            >
-              {option}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  )
 }

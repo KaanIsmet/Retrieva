@@ -5,11 +5,11 @@ import YourWorkPage from './pages/YourWorkPage'
 import LoginPage from './pages/LoginPage'
 import SignupPage from './pages/SignupPage'
 import RefferalGuide from './pages/RefferalGuide'
-import BulletStoryStudioPage from './pages/BulletStoryStudioPage'
+import StudioPage from './pages/StudioPage'
 
 function StudioRoute() {
   const { username = '', repoName = '' } = useParams<{ username: string, repoName: string }>()
-  return <BulletStoryStudioPage username={username} repoName={repoName} />
+  return <StudioPage username={username} repoName={repoName} />
 }
 
 function App() {

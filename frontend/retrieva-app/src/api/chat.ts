@@ -9,34 +9,24 @@ export type ChatResult = {
 }
 
 export async function postChat(message: string, task: ChatTask = 'coach'): Promise<ChatResult> {
-    const response = await fetch('http://localhost:8000/document/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ message, task }),
-    })
-
-    let data: Partial<ChatResult> & { detail?: unknown } = {}
     try {
-        data = await response.json()
+        const response = await fetch('http://localhost:8000/document/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ message, task }),
+        })
+        if (!response.ok) {
+            throw new Error('Request failed')
+        }
+        const data = await response.json()
+        return {
+            answer: data.answer,
+            calls_remaining: data.calls_remaining,
+            calls_reset_at: data.calls_reset_at,
+        }
     } catch {
-        data = {}
-    }
-
-    if (
-        !response.ok
-        || data.answer == null
-        || data.calls_remaining == null
-        || data.calls_reset_at == null
-    ) {
-        const detail = typeof data.detail === 'string' ? data.detail : 'Request failed'
-        throw new Error(detail)
-    }
-
-    return {
-        answer: data.answer,
-        calls_remaining: data.calls_remaining,
-        calls_reset_at: data.calls_reset_at,
+        throw new Error('Request failed')
     }
 }
 

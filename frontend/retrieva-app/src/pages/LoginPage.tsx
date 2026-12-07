@@ -14,8 +14,6 @@ export default function LoginPage() {
   const handleLogin = async () => {
     setError('')
     setLoading(true)
-
-
     try {
         const response = await fetch('http://localhost:8000/user/login', {
             method: 'POST',
@@ -42,9 +40,7 @@ export default function LoginPage() {
   return (
     <>
       <main className="max-w-none! w-full p-0!">
-      
         <section className="grid min-h-screen w-full grid-cols-1 md:grid-cols-2">
-          
           <div className="flex min-h-[40vh] flex-col justify-center bg-[#70B3AB] px-10 py-16 text-white md:min-h-screen md:px-16">
             <h1 className='text-2xl font-bold'><span className='text-white!'>r</span>etrieva</h1>
             <h1 className="text-white!">Your experience is enough. Pick up your story.</h1>
