@@ -56,7 +56,7 @@ export default function BulletStoryStudioPage(repo: GithubData) {
     let cancelled = false
     async function refreshAllowance() {
       try {
-        const response = await fetch('http://localhost:8000/user/me', {
+        const response = await fetch('https://retrieva-production.up.railway.app/user/me', {
           credentials: 'include',
         })
         if (!response.ok) return

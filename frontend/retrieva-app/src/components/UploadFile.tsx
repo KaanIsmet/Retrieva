@@ -38,7 +38,7 @@ export default function UploadFile({ isImporting, onImportComplete }: UploadFile
         try {
             const formData = new FormData();
             formData.append('file', file);
-            const res = await fetch('http://localhost:8000/document/', {
+            const res = await fetch('https://retrieva-production.up.railway.app/document/', {
                 method: 'POST',
                 body: formData,
                 credentials: 'include',

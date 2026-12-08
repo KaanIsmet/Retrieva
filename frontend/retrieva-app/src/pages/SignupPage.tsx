@@ -13,7 +13,7 @@ export default function SignupPage() {
         setError('')
         setLoading(true)
         try {
-            const response = await fetch('http://localhost:8000/user/', {
+            const response = await fetch('https://retrieva-production.up.railway.app/user/', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
