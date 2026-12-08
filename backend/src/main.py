@@ -11,9 +11,12 @@ from models.call_event import CallEvent as _CallEvent
 from models.document_chunk import DocumentChunk as _DocumentChunk
 from services.default_user import seed_default_user
 from fastapi.middleware.cors import CORSMiddleware
+from dotenv import load_dotenv
+import os
 
+load_dotenv()
 
-
+FRONTEND_URL = os.getenv("FRONTEND_URL")
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -48,7 +51,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=[FRONTEND_URL],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

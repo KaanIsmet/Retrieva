@@ -10,7 +10,7 @@ export type ChatResult = {
 
 export async function postChat(message: string, task: ChatTask = 'coach'): Promise<ChatResult> {
     try {
-        const response = await fetch('http://localhost:8000/document/chat', {
+        const response = await fetch('https://retrieva-production.up.railway.app/document/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',

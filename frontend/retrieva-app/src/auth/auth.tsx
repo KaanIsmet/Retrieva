@@ -17,7 +17,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         async function fetchUser() {
           try {
-            const response = await fetch('http://localhost:8000/user/me', {
+            const response = await fetch('https://retrieva-production.up.railway.app/user/me', {
               method: 'GET',
               credentials: 'include',
             })
