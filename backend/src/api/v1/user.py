@@ -90,7 +90,6 @@ def login_user(credentials: UserLogin, response: Response, db: Session = Depends
         key="session",
         value=token,
         httponly=True,
-        samesite="lax",
     )
 
     return user
