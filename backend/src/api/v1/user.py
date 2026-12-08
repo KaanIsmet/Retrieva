@@ -85,7 +85,7 @@ def login_user(credentials: UserLogin, response: Response, db: Session = Depends
     db.refresh(user)
     response.set_cookie(
         secure=True,
-        same_site="none",
+        samesite="none",
         partition=True,
         key="session",
         value=token,
