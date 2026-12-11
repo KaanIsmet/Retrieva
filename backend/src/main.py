@@ -9,6 +9,9 @@ from api.v1.user import user_router
 from database import Base, engine
 from models.document_chunk import DocumentChunk as _DocumentChunk
 from services.default_user import seed_default_user
+from fastapi.middleware.cors import CORSMiddleware
+
+
 
 
 @asynccontextmanager
@@ -16,6 +19,10 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     with engine.begin() as connection:
         connection.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
     Base.metadata.create_all(bind=engine)
+    with engine.begin() as connection:
+        connection.execute(text(
+            "ALTER TABLE stored_files ADD COLUMN IF NOT EXISTS extracted_text TEXT"
+        ))
     seed_default_user()
     yield
 
@@ -24,6 +31,14 @@ app = FastAPI(
     description="API for a retreival augmented agent",
     version="0.1.0",
     lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 app.include_router(document_router)

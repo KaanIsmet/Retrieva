@@ -1,24 +1,25 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useState } from 'react';
-import Footer from '../components/Footer';
 
 export default function SignupPage() {
     const [username, setUsername] = useState('')
     const [password, setPassword] = useState('')
+    const [email, setEmail] = useState('')
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
     const navigate = useNavigate()
+
     const handleSignup = async () => {
         setError('')
         setLoading(true)
         try {
-            // TODO: Add signup endpoint
-            const response = await fetch('http://localhost:3000/api/signup', {
+            
+            const response = await fetch('http://localhost:8000/user/', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({ username, password }),
+                body: JSON.stringify({ username, password, email }),
             })
             if (response.status === 201) {
                 navigate('/')
@@ -61,6 +62,17 @@ export default function SignupPage() {
             }}
             >
             <div>
+                <label htmlFor="email">Email</label>
+                <input
+                type="email"
+                id="email"
+                name="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="mt-1 w-full rounded-[var(--radius-sm)] border border-[var(--border-strong)] px-3 py-2"
+                />
+            </div>
+            <div>
                 <label htmlFor="username">Username</label>
                 <input
                 type="text"
@@ -95,12 +107,9 @@ export default function SignupPage() {
             </p>
             </form>
         </div>
-
         </div>
-        
       </section>
     </main>
-    <Footer />
-        </>
+    </>
     )
 }
