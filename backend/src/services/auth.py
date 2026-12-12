@@ -20,7 +20,10 @@ def get_current_user(
         )
 
     auth_session = db.scalar(select(AuthSession).where(AuthSession.token == token))
-    if auth_session is None or auth_session.expires_at < datetime.now(timezone.utc):
+    expires_at = None if auth_session is None else auth_session.expires_at
+    if expires_at is not None and expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+    if auth_session is None or expires_at < datetime.now(timezone.utc):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Session expired",
