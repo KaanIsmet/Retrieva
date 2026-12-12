@@ -1,15 +1,17 @@
+import secrets
+import sys
+from datetime import datetime, timedelta, timezone
+
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from pwdlib import PasswordHash
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-import secrets
-from models.AuthSession import AuthSession
-from datetime import datetime, timezone, timedelta
 
 from database import get_db
+from models.AuthSession import AuthSession
 from models.user import User
-from schemas.user import UserAccount, UserCreate, UserRead, UserLogin, UserResponse
+from schemas.user import UserAccount, UserCreate, UserLogin, UserRead, UserResponse
 from services.allowance import sync_allowance
 from services.auth import get_current_user
 
@@ -86,7 +88,8 @@ def login_user(credentials: UserLogin, response: Response, db: Session = Depends
     response.set_cookie(
         secure=True,
         samesite="none",
-        partitioned=True,
+        # Starlette rejects Partitioned cookies before Python 3.14.
+        partitioned=sys.version_info >= (3, 14),
         key="session",
         value=token,
         httponly=True,
