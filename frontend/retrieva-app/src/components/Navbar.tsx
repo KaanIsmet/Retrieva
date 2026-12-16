@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import logo from '../assets/Retrieva.svg'
 
 const links = [
-  { label: 'How it works', to: '/how-it-works' },
+  { label: 'How it works', to: '/example' },
   { label: 'Refferal Guide', to: '/refferal-guide' },
 ]
 
