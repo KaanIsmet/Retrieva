@@ -11,8 +11,8 @@ export default function Navbar() {
   const [open, setOpen] = useState(false)
 
   return (
-    <header className="bg-[var(--bg)]">
-      <div className="mx-auto flex max-w-[72rem] items-center justify-between gap-6 px-[var(--section-padding-x)] py-4 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+    <header className="bg-[var(--bg)] container mx-auto w-full">
+      <div className="flex justify-between gap-6 py-4 lg:grid lg:grid-cols-[1fr_auto_1fr]">
         <Link
           to="/"
           className="flex shrink-0 items-center gap-2.5 justify-self-start text-[var(--text-h)] no-underline hover:text-[var(--text-h)]"
