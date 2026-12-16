@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 export default function Footer() {
     return (
         <footer className='flex items-center justify-between px-8 py-4'>
@@ -7,7 +9,7 @@ export default function Footer() {
             <div className='flex items-center gap-4'>
                 <ul>
                     <li>
-                        <a href="#">Privacy Policy</a>
+                        <Link to="/policy">Privacy Policy</Link>
                     </li>
                 </ul>
                 <ul>
