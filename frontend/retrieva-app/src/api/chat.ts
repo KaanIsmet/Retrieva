@@ -1,4 +1,5 @@
 import type { User } from '../auth/auth-context'
+import { apiUrl } from './config'
 
 export type ChatTask = 'coach' | 'bullets' | 'star'
 
@@ -10,7 +11,7 @@ export type ChatResult = {
 
 export async function postChat(message: string, task: ChatTask = 'coach'): Promise<ChatResult> {
     try {
-        const response = await fetch('https://retrieva-production.up.railway.app/document/chat', {
+        const response = await fetch(apiUrl('/document/chat'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',

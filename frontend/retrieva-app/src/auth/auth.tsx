@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { apiUrl } from '../api/config'
 import { AuthContext, type User } from './auth-context'
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -17,7 +18,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         async function fetchUser() {
           try {
-            const response = await fetch('https://retrieva-production.up.railway.app/user/me', {
+            const response = await fetch(apiUrl('/user/me'), {
               method: 'GET',
               credentials: 'include',
             })
