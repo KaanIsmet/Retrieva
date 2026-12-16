@@ -8,6 +8,7 @@ import RefferalGuide from './pages/RefferalGuide'
 import StudioPage from './pages/StudioPage'
 import ExamplePage from './pages/ExamplePage'
 import Policy from './pages/Policy'
+import ServicePage from './pages/ServicePage'
 
 function StudioRoute() {
   const { username = '', repoName = '' } = useParams<{ username: string, repoName: string }>()
@@ -27,6 +28,7 @@ function App() {
         <Route path="/refferal-guide" element={<RefferalGuide />} />
         <Route path="/example" element={<ExamplePage />} />
         <Route path="/policy" element={<Policy />} />
+        <Route path="/service" element={<ServicePage />} />
       </Routes>
     </Router>
   )
