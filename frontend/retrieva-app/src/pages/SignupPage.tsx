@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useState } from 'react';
+import { apiUrl } from '../api/config'
 
 export default function SignupPage() {
     const [username, setUsername] = useState('')
@@ -13,7 +14,7 @@ export default function SignupPage() {
         setError('')
         setLoading(true)
         try {
-            const response = await fetch('https://retrieva-production.up.railway.app/user/', {
+            const response = await fetch(apiUrl('/user/'), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

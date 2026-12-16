@@ -6,6 +6,7 @@ import LoginPage from './pages/LoginPage'
 import SignupPage from './pages/SignupPage'
 import RefferalGuide from './pages/RefferalGuide'
 import StudioPage from './pages/StudioPage'
+import ExamplePage from './pages/ExamplePage'
 
 function StudioRoute() {
   const { username = '', repoName = '' } = useParams<{ username: string, repoName: string }>()
@@ -23,6 +24,7 @@ function App() {
         <Route path="/studio" element={<Navigate to="/your-work" replace />} />
         <Route path="/studio/:username/:repoName" element={<StudioRoute />} />
         <Route path="/refferal-guide" element={<RefferalGuide />} />
+        <Route path="/example" element={<ExamplePage />} />
       </Routes>
     </Router>
   )

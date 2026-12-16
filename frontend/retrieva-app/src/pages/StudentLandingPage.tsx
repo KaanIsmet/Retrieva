@@ -12,7 +12,7 @@ export default function StudentLandingPage() {
     <>
       <Navbar />
       <main>
-        <section className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+        <section className="grid gap-10 lg:grid-cols-2 lg:gap-16">
           <div>
             <h1>You did the work. Now tell your story.</h1>
             <p className="text-lg">

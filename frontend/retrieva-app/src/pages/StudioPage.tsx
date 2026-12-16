@@ -5,6 +5,7 @@ import arrow from '../assets/arrow.svg'
 import GenerateBullets from '../components/GenerateBullets'
 import GenerateStars from '../components/GenerateStars'
 import { postChat, withCalls } from '../api/chat'
+import { apiUrl } from '../api/config'
 import { useAuth, type User } from '../auth/auth-context'
 
 export type GithubData = {
@@ -56,7 +57,7 @@ export default function BulletStoryStudioPage(repo: GithubData) {
     let cancelled = false
     async function refreshAllowance() {
       try {
-        const response = await fetch('https://retrieva-production.up.railway.app/user/me', {
+        const response = await fetch(apiUrl('/user/me'), {
           credentials: 'include',
         })
         if (!response.ok) return

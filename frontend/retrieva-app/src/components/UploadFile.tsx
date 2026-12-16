@@ -1,6 +1,7 @@
 import { useDropzone } from "react-dropzone";
 import { useEffect, useState } from "react";
 import documentLogo from "../assets/Document.svg"
+import { apiUrl } from "../api/config"
 
 export type ResumeUploadStatus = {
     name: string
@@ -38,7 +39,7 @@ export default function UploadFile({ isImporting, onImportComplete }: UploadFile
         try {
             const formData = new FormData();
             formData.append('file', file);
-            const res = await fetch('https://retrieva-production.up.railway.app/document/', {
+            const res = await fetch(apiUrl('/document/'), {
                 method: 'POST',
                 body: formData,
                 credentials: 'include',

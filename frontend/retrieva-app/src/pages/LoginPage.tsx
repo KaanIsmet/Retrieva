@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom';
 import { useAuth, type User } from '../auth/auth-context';
+import { apiUrl } from '../api/config';
 
 export default function LoginPage() {
     const [ username, setUsername ] = useState('');
@@ -15,7 +16,7 @@ export default function LoginPage() {
     setError('')
     setLoading(true)
     try {
-        const response = await fetch('https://retrieva-production.up.railway.app/user/login', {
+        const response = await fetch(apiUrl('/user/login'), {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
